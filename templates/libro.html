@@ -4,12 +4,36 @@
 
 <div class="container">
 
-<!-- Botón que abre el modal (ponlo donde lo necesites) -->
+<!-- Botón que abre el modal de agregar -->
 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#libroModal">
-  <i class="fa-solid fa-plus fa-2xl" style="color: rgb(62, 58, 227);"></i></i> Agregar libro
+  <i class="fa-solid fa-plus fa-2xl" style="color: rgb(62, 58, 227);"></i> Agregar libro
 </button>
 
-<!-- Modal: Agregar libro -->
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for l in libros %}
+  <div class="col">
+    <div class="card">
+      <img src="/static/img/{{l[10]}}" class="card-img-top" alt="{{l[4]}}">
+      <div class="card-body">
+        <h5 class="card-title">{{l[4]}}</h5>
+        <p class="card-text">{{l[3]}}</p>
+        <h3>${{l[6]}}</h3>
+        <!-- Botón UPDATE/EDITAR (el id del modal usa el id del libro, que es único) -->
+          <button type="button" class="btn btn-light" data-bs-toggle="modal" data-bs-target="#updateModal{{l[0]}}">
+            <i class="fa-solid fa-plus fa-2xl" style="color: rgb(62, 58, 227);"></i> Editar
+          </button>
+        <!-- Botón ELIMINAR -->
+          <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{l[0]}}">
+            <i class="fa-solid fa-trash"></i> Eliminar
+          </button>
+      </div>
+    </div>
+  </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Modal: Agregar libro (fuera del for: aquí NO existe la variable l) -->
 <div class="modal fade auth-modal" id="libroModal" tabindex="-1" aria-labelledby="libroModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
@@ -18,154 +42,32 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
 
-      <!-- Cambia 'iLibro' por el nombre real de tu ruta Flask -->
-      <form action="{{ url_for('iLibro') }}" method="post" id="libro-form" novalidate>
+      <form action="{{ url_for('iLibro') }}" method="post" novalidate>
         <div class="modal-body">
           <div class="auth-form">
 
-            <!-- id_usuario (NOT NULL): se toma del usuario con sesión, no se captura -->
+            <!-- id_usuario (NOT NULL): se toma del usuario con sesión -->
             <input type="hidden" name="id_usuario" value="{{ current_user.id }}">
 
-            <!-- autor varchar(150) -->
             <label class="auth-field">
               <i class="fa-regular fa-user"></i>
-              <input type="text" name="autor" value="{{l[3]}}" id="libro-autor" placeholder="Autor" maxlength="150" required>
+              <input type="text" name="autor" id="ins-autor" placeholder="Autor" maxlength="150" required>
             </label>
 
-            <!-- titulo varchar(100) -->
             <label class="auth-field">
               <i class="fa-solid fa-book"></i>
-              <input type="text" name="titulo" value="{{l[4]}}" id="libro-titulo" placeholder="Título" maxlength="100" required>
+              <input type="text" name="titulo" id="ins-titulo" placeholder="Título" maxlength="100" required>
             </label>
 
-            <!-- isbn varchar(15) -->
             <label class="auth-field">
               <i class="fa-solid fa-barcode"></i>
-              <input type="text" name="isbn" value="{{l[5]}}" id="libro-isbn" placeholder="ISBN" maxlength="15" required>
+              <input type="text" name="isbn" id="ins-isbn" placeholder="ISBN" maxlength="15" required>
             </label>
 
-            <!-- id_categoria int + formato varchar(15) -->
             <div class="auth-row-2">
               <label class="auth-field">
                 <i class="fa-solid fa-layer-group"></i>
-                <select name="id_categoria" id="libro-categoria" required>
-                  <option value="{{l[2]}}" selected disabled>Categoría</option>
-                  <!-- Ajusta los nombres a tu tabla de categorías (ids 1 a 6 en tus datos) -->
-                  <option value="1">Categoría 1</option>
-                  <option value="2">Categoría 2</option>
-                  <option value="3">Categoría 3</option>
-                  <option value="4">Categoría 4</option>
-                  <option value="5">Categoría 5</option>
-                  <option value="6">Categoría 6</option>
-                </select>
-              </label>
-
-              <label class="auth-field">
-                <i class="fa-regular fa-file-lines"></i>
-                <select name="formato" id="libro-formato" required>
-                  <option value="{{l[7]}}" selected disabled>Formato</option>
-                  <option value="EPUB">EPUB</option>
-                  <option value="PDF">PDF</option>
-                  <option value="MOBI">MOBI</option>
-                  <option value="Físico">Físico</option>
-                </select>
-              </label>
-            </div>
-
-            <!-- precio float + existencia int -->
-            <div class="auth-row-2">
-              <label class="auth-field">
-                <i class="fa-solid fa-dollar-sign"></i>
-                <input type="number" name="precio" value="{{l[6]}}" id="libro-precio" placeholder="Precio" min="0" step="0.01" required>
-              </label>
-
-              <label class="auth-field">
-                <i class="fa-solid fa-boxes-stacked"></i>
-                <input type="number" name="existencia" value="{{l[8]}}" id="libro-existencia" placeholder="Existencia" min="0" step="1" required>
-              </label>
-            </div>
-
-            <!-- url_archivo varchar(250): vacío si el formato es Físico -->
-            <label class="auth-field">
-              <i class="fa-solid fa-link"></i>
-              <input type="url" name="url_archivo" value="{{l[9]}}" id="libro-url" placeholder="URL del archivo (vacío si es físico)" maxlength="250">
-            </label>
-
-            <!-- imagen varchar(20): nombre del archivo, ej. dune.jpg -->
-            <label class="auth-field">
-              <i class="fa-regular fa-image"></i>
-              <input type="text" name="imagen" id="libro-imagen" placeholder="Imagen (ej. dune.jpg)" maxlength="20" required>
-            </label>
-
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Guardar libro</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-  <div class="row row-cols-1 row-cols-md-3 g-4">
-    {% for l in libros %}
-  <div class="col">
-    <div class="card">
-      <img src="/static/img/{{l[10]}}" class="card-img-top" alt="...">
-      <div class="card-body">
-        <h5 class="card-title">{{l[4]}}</h5>
-        <p class="card-text">{{l[3]}}</p>
-        <h3>${{l[6]}}</h3>
-        <!-- Botón UPDATE/EDITAR -->
-          <button type="button" class="btn btn-light" data-bs-toggle="modal" data-bs-target="#UpdateModal{{l[3]}}">
-            <i class="fa-solid fa-plus fa-2xl" style="color: rgb(62, 58, 227);"></i></i> Editar
-          </button>
-      </div>
-    </div>
-  </div>
-
-      <!-- Modal Update -->
-<div class="modal fade auth-modal" id="UpdateModal{{l[3]}}" tabindex="-1" aria-labelledby="libroModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="libroModalLabel">Agregar libro</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-      </div>
-
-      <!-- Cambia 'iLibro' por el nombre real de tu ruta Flask -->
-      <form action="{{ url_for('uLibro') }}" method="post" id="libro-form" novalidate>
-        <div class="modal-body">
-          <div class="auth-form">
-
-            <!-- id_usuario (NOT NULL): se toma del usuario con sesión, no se captura -->
-            <input type="hidden" name="id_usuario" value="{{ current_user.id }}">
-
-            <!-- autor varchar(150) -->
-            <label class="auth-field">
-              <i class="fa-regular fa-user"></i>
-              <input type="text" name="autor" id="libro-autor" placeholder="Autor" maxlength="150" required>
-            </label>
-
-            <!-- titulo varchar(100) -->
-            <label class="auth-field">
-              <i class="fa-solid fa-book"></i>
-              <input type="text" name="titulo" id="libro-titulo" placeholder="Título" maxlength="100" required>
-            </label>
-
-            <!-- isbn varchar(15) -->
-            <label class="auth-field">
-              <i class="fa-solid fa-barcode"></i>
-              <input type="text" name="isbn" id="libro-isbn" placeholder="ISBN" maxlength="15" required>
-            </label>
-
-            <!-- id_categoria int + formato varchar(15) -->
-            <div class="auth-row-2">
-              <label class="auth-field">
-                <i class="fa-solid fa-layer-group"></i>
-                <select name="id_categoria" id="libro-categoria" required>
+                <select name="id_categoria" id="ins-categoria" required>
                   <option value="" selected disabled>Categoría</option>
                   <!-- Ajusta los nombres a tu tabla de categorías (ids 1 a 6 en tus datos) -->
                   <option value="1">Categoría 1</option>
@@ -179,7 +81,7 @@
 
               <label class="auth-field">
                 <i class="fa-regular fa-file-lines"></i>
-                <select name="formato" id="libro-formato" required>
+                <select name="formato" id="ins-formato" required>
                   <option value="" selected disabled>Formato</option>
                   <option value="EPUB">EPUB</option>
                   <option value="PDF">PDF</option>
@@ -189,29 +91,26 @@
               </label>
             </div>
 
-            <!-- precio float + existencia int -->
             <div class="auth-row-2">
               <label class="auth-field">
                 <i class="fa-solid fa-dollar-sign"></i>
-                <input type="number" name="precio" id="libro-precio" placeholder="Precio" min="0" step="0.01" required>
+                <input type="number" name="precio" id="ins-precio" placeholder="Precio" min="0" step="0.01" required>
               </label>
 
               <label class="auth-field">
                 <i class="fa-solid fa-boxes-stacked"></i>
-                <input type="number" name="existencia" id="libro-existencia" placeholder="Existencia" min="0" step="1" required>
+                <input type="number" name="existencia" id="ins-existencia" placeholder="Existencia" min="0" step="1" required>
               </label>
             </div>
 
-            <!-- url_archivo varchar(250): vacío si el formato es Físico -->
             <label class="auth-field">
               <i class="fa-solid fa-link"></i>
-              <input type="url" name="url_archivo" id="libro-url" placeholder="URL del archivo (vacío si es físico)" maxlength="250">
+              <input type="url" name="url_archivo" id="ins-url" placeholder="URL del archivo (vacío si es físico)" maxlength="250">
             </label>
 
-            <!-- imagen varchar(20): nombre del archivo, ej. dune.jpg -->
             <label class="auth-field">
               <i class="fa-regular fa-image"></i>
-              <input type="text" name="imagen" id="libro-imagen" placeholder="Imagen (ej. dune.jpg)" maxlength="20" required>
+              <input type="text" name="imagen" id="ins-imagen" placeholder="Imagen (ej. dune.jpg)" maxlength="20" required>
             </label>
 
           </div>
@@ -226,9 +125,110 @@
   </div>
 </div>
 
-      {% endfor %}
+<!-- Modales: Editar libro (uno por libro, DENTRO del for) -->
+{% for l in libros %}
+<div class="modal fade auth-modal" id="updateModal{{l[0]}}" tabindex="-1" aria-labelledby="updateModalLabel{{l[0]}}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="updateModalLabel{{l[0]}}">Editar libro</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <form action="{{ url_for('uLibro', id=l[0]) }}" method="post" novalidate>
+        <div class="modal-body">
+          <div class="auth-form">
+
+            <label class="auth-field">
+              <i class="fa-regular fa-user"></i>
+              <input type="text" name="autor" id="upd-autor{{l[0]}}" value="{{l[3]}}" placeholder="Autor" maxlength="150" required>
+            </label>
+
+            <label class="auth-field">
+              <i class="fa-solid fa-book"></i>
+              <input type="text" name="titulo" id="upd-titulo{{l[0]}}" value="{{l[4]}}" placeholder="Título" maxlength="100" required>
+            </label>
+
+            <label class="auth-field">
+              <i class="fa-solid fa-barcode"></i>
+              <input type="text" name="isbn" id="upd-isbn{{l[0]}}" value="{{l[5]}}" placeholder="ISBN" maxlength="15" required>
+            </label>
+
+            <div class="auth-row-2">
+              <label class="auth-field">
+                <i class="fa-solid fa-layer-group"></i>
+                <select name="id_categoria" id="upd-categoria{{l[0]}}" required>
+                  {% for c in range(1, 7) %}
+                  <option value="{{c}}" {% if l[2] == c %}selected{% endif %}>Categoría {{c}}</option>
+                  {% endfor %}
+                </select>
+              </label>
+
+              <label class="auth-field">
+                <i class="fa-regular fa-file-lines"></i>
+                <select name="formato" id="upd-formato{{l[0]}}" required>
+                  {% for f in ['EPUB', 'PDF', 'MOBI', 'Físico'] %}
+                  <option value="{{f}}" {% if l[7] == f %}selected{% endif %}>{{f}}</option>
+                  {% endfor %}
+                </select>
+              </label>
+            </div>
+
+            <div class="auth-row-2">
+              <label class="auth-field">
+                <i class="fa-solid fa-dollar-sign"></i>
+                <input type="number" name="precio" id="upd-precio{{l[0]}}" value="{{l[6]}}" placeholder="Precio" min="0" step="0.01" required>
+              </label>
+
+              <label class="auth-field">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <input type="number" name="existencia" id="upd-existencia{{l[0]}}" value="{{l[8]}}" placeholder="Existencia" min="0" step="1" required>
+              </label>
+            </div>
+
+            <label class="auth-field">
+              <i class="fa-solid fa-link"></i>
+              <input type="url" name="url_archivo" id="upd-url{{l[0]}}" value="{{l[9]}}" placeholder="URL del archivo (vacío si es físico)" maxlength="250">
+            </label>
+
+            <label class="auth-field">
+              <i class="fa-regular fa-image"></i>
+              <input type="text" name="imagen" id="upd-imagen{{l[0]}}" value="{{l[10]}}" placeholder="Imagen (ej. dune.jpg)" maxlength="20" required>
+            </label>
+
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
   </div>
+</div>
+
+<!-- Modal: Eliminar libro -->
+<div class="modal fade" id="deleteModal{{l[0]}}" tabindex="-1" aria-labelledby="deleteModalLabel{{l[0]}}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel{{l[0]}}">Eliminar libro</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <form action="{{ url_for('dLibro', id=l[0]) }}" method="post">
+        <div class="modal-body">
+          <p>¿Seguro que quieres eliminar <strong>{{l[4]}}</strong>?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-danger">Eliminar</button>
+        </div>
+      </form>
+    </div>
   </div>
+</div>
+{% endfor %}
 
     <section class="hero container" id="inicio" aria-labelledby="hero-title">
       <div class="hero-copy reveal">

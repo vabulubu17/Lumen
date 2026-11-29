@@ -87,21 +87,22 @@ def sUsuario ():
         flash('No tiene permisos para acceder a esta página')
         return redirect(url_for('home'))
 
-@lumenApp.route ('/uUsuario/<int:id>', methods = ['GET', 'POST'])
+@lumenApp.route('/uUsuario/<int:id>', methods=['POST'])
 @login_required
-def uUsuario (id):
+def uUsuario(id):
     if current_user.perfil == 'A':
-        nombre = request.form ['nombre']
-        correo = request.form ['correo']
-        perfil = request.form ['perfil']
+        nombre = request.form['nombre']
+        correo = request.form['correo']
+        perfil = request.form['perfil']
         actUsuario = db.connection.cursor()
         actUsuario.execute("UPDATE usuario SET nombre = %s, correo = %s, perfil = %s WHERE id = %s", (nombre, correo, perfil, id))
-        db.connection.commit ()
-        actUsuario.close ()
-        flash ('Registro Actualizado')
-        redirect(url_for('sUsuario'))
+        db.connection.commit()
+        actUsuario.close()
+        flash('Registro Actualizado')
+        return redirect(url_for('sUsuario'))
     else:
-        render_template(url_for('home.html'))
+        flash('No tiene permisos para acceder a esta página')
+        return redirect(url_for('home.html'))
 
 @lumenApp.route ('/iUsuario', methods = ['GET', 'POST'])
 @login_required
@@ -126,7 +127,7 @@ def iUsuario ():
 def dUsuario (id):
     if current_user.perfil == 'A':
         delUsuario = db.connection.cursor()
-        delUsuario.execute ("DELETE FROM usuario WHERE id = %s", (id))
+        delUsuario.execute ("DELETE FROM usuario WHERE id = %s", (id,))
         db.connection.commit()
         delUsuario.close()
         flash ('Usuario eliminado')
@@ -146,15 +147,43 @@ def sLibro():
     else:
         return render_template ('home.html')
 
-@lumenApp.route ('/iLibro', methods = ['GET', 'POST'])
+@lumenApp.route('/iLibro', methods=['POST'])
 @login_required
 def iLibro():
-    return render_template ('home_admin.html')
+    regLibro = db.connection.cursor()
+    regLibro.execute("INSERT INTO libro (id_usuario, id_categoria, autor, titulo, isbn, precio, formato, existencia, url_archivo, imagen) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                     (request.form['id_usuario'], request.form['id_categoria'], request.form['autor'],
+                      request.form['titulo'], request.form['isbn'], request.form['precio'],
+                      request.form['formato'], request.form['existencia'],
+                      request.form['url_archivo'], request.form['imagen']))
+    db.connection.commit()
+    regLibro.close()
+    flash('Libro registrado')
+    return redirect(url_for('sLibro'))
 
-@lumenApp.route ('/uLibro', methods = ['GET', 'POST'])
+@lumenApp.route('/uLibro/<int:id>', methods=['POST'])
 @login_required
-def uLibro():
-    return render_template ('home_admin.html')
+def uLibro(id):
+    actLibro = db.connection.cursor()
+    actLibro.execute("UPDATE libro SET id_categoria = %s, autor = %s, titulo = %s, isbn = %s, precio = %s, formato = %s, existencia = %s, url_archivo = %s, imagen = %s WHERE id_libro = %s",
+                     (request.form['id_categoria'], request.form['autor'], request.form['titulo'],
+                      request.form['isbn'], request.form['precio'], request.form['formato'],
+                      request.form['existencia'], request.form['url_archivo'],
+                      request.form['imagen'], id))
+    db.connection.commit()
+    actLibro.close()
+    flash('Libro actualizado')
+    return redirect(url_for('sLibro'))
+
+@lumenApp.route('/dLibro/<int:id>', methods=['POST'])
+@login_required
+def dLibro(id):
+    delLibro = db.connection.cursor()
+    delLibro.execute("DELETE FROM libro WHERE id_libro = %s", (id,))
+    db.connection.commit()
+    delLibro.close()
+    flash('Libro eliminado')
+    return redirect(url_for('sLibro'))
 
 if __name__ == '__main__':
     lumenApp.run(debug=True, port=1703)

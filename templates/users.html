@@ -28,50 +28,6 @@
           </button>
           </th>
           </tr>
-
-          <!-- Modal insert -->
-          <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-              <div class="modal-content">
-                <div class="modal-header">
-                  <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form action="{{url_for('iUsuario')}}" method="post">
-                <div class="modal-body">
-                  <form action="{{url_for('signup')}}" method="post" class="auth-form" id="register-form" novalidate>
-            <label class="auth-field">
-              <i class="fa-regular fa-user"></i>
-              <input type="text" id="register-name" name="nombre" placeholder="Nombre completo" autocomplete="name" required>
-            </label>
-
-            <label class="auth-field">
-              <i class="fa-regular fa-envelope"></i>
-              <input type="email" id="register-email" name="correo" value= "{{u[2]}}" placeholder="Correo electrónico" autocomplete="email" required>
-            </label>
-
-            <label class="auth-field">
-              <i class="fa-solid fa-lock"></i>
-              <input type="password" id="register-password" name="clave" placeholder="Contraseña" autocomplete="new-password" required minlength="6">
-              <button type="button" class="auth-toggle-pass" aria-label="Mostrar contraseña" aria-pressed="false">
-                <i class="fa-regular fa-eye"></i>
-              </button>
-            </label>
-            <select class="form-select" name="perfil" aria-label="Perfil" required>
-              <option selected>Perfil</option>
-              <option value="A">Administrador</option>
-              <option value="U">Usuario</option>
-            </select>
-
-                </div>
-                <div class="modal-footer">
-                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                  <button type="submit" class="btn btn-primary">Save changes</button>
-                </div>
-                </form>
-              </div>
-            </div>
-          </div>
         </thead>
         <tbody>
           {% for u  in usuarios %}
@@ -79,7 +35,7 @@
             <th scope="row">{{u[0]}}</th>
             <td>{{u[1]}}</td>
             <td>{{u[2]}}</td>
-            <td>{{u[3]}}</td>
+            <td>{{u[3] | truncate(20)}}</td>
             <td>{{u[4]}}</td>
             <td>
             <!-- Button update modal -->
@@ -87,78 +43,127 @@
             <i class="fa-solid fa-user-plus" style="color: rgb(255, 15, 15);"></i>
           </button>
             </td>
-            <td>BOTÓN ELIMINAR</td>
+            <td>
+            <!-- Button delete modal -->
+              <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{u[0]}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+            </td>
           </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
-          <!-- Modal update -->
-          <div class="modal fade" id="updateModal{{u[0]}}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-              <div class="modal-content">
-                <div class="modal-header">
-                  <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form action="{{url_for('uUsuario', id=u[0])}}" method="post">
-                <div class="modal-body">
-                  <form action="{{url_for('signup')}}" method="post" class="auth-form" id="register-form" novalidate>
+    <!-- Modal insert -->
+    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form action="{{url_for('iUsuario')}}" method="post" novalidate>
+          <div class="modal-body">
+            <div class="auth-form">
             <label class="auth-field">
               <i class="fa-regular fa-user"></i>
-              <input type="text" id="register-name" name="nombre" value="{{u[1]}}" placeholder="Nombre completo" autocomplete="name" required>
+              <input type="text" id="insert-name" name="nombre" placeholder="Nombre completo" autocomplete="name" required>
             </label>
 
             <label class="auth-field">
               <i class="fa-regular fa-envelope"></i>
-              <input type="email" id="register-email" name="correo" placeholder="Correo electrónico" autocomplete="email" required>
+              <input type="email" id="insert-email" name="correo" placeholder="Correo electrónico" autocomplete="email" required>
             </label>
 
             <label class="auth-field">
               <i class="fa-solid fa-lock"></i>
-              <input type="password" id="register-password" name="clave" placeholder="Contraseña" autocomplete="new-password" required minlength="6">
+              <input type="password" id="insert-password" name="clave" placeholder="Contraseña" autocomplete="new-password" required minlength="6">
               <button type="button" class="auth-toggle-pass" aria-label="Mostrar contraseña" aria-pressed="false">
                 <i class="fa-regular fa-eye"></i>
               </button>
             </label>
             <select class="form-select" name="perfil" aria-label="Perfil" required>
-              <option selected>Perfil</option>
+              <option value="" selected disabled>Perfil</option>
               <option value="A">Administrador</option>
               <option value="U">Usuario</option>
             </select>
-
-                </div>
-                <div class="modal-footer">
-                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                  <button type="submit" class="btn btn-primary">Save changes</button>
-                </div>
-                </form>
-              </div>
             </div>
           </div>
-
-<!-- Modal delete -->
-<div class="modal fade" id="deleteModal{{u[0]}}" tabindex="-1" aria-labelledby="deleteModalLabel{{u[0]}}" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="deleteModalLabel{{u[0]}}">Eliminar usuario</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+          </div>
+          </form>
+        </div>
       </div>
-      <form action="{{url_for('dUsuario', id=u[0])}}" method="post">
-        <div class="modal-body">
-          <p>¿Seguro que deseas eliminar el usuario?</p>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-danger">Eliminar</button>
-        </div>
-      </form>
     </div>
-  </div>
-</div>
 
-          {% endfor %}
-        </tbody>
-      </table>
+    {% for u  in usuarios %}
+    <!-- Modal update -->
+    <div class="modal fade" id="updateModal{{u[0]}}" tabindex="-1" aria-labelledby="updateModalLabel{{u[0]}}" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="updateModalLabel{{u[0]}}">Modal title</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form action="{{url_for('uUsuario', id=u[0])}}" method="post" novalidate>
+          <div class="modal-body">
+            <div class="auth-form">
+            <label class="auth-field">
+              <i class="fa-regular fa-user"></i>
+              <input type="text" id="update-name{{u[0]}}" name="nombre" value="{{u[1]}}" placeholder="Nombre completo" autocomplete="name" required>
+            </label>
+
+            <label class="auth-field">
+              <i class="fa-regular fa-envelope"></i>
+              <input type="email" id="update-email{{u[0]}}" name="correo" value="{{u[2]}}" placeholder="Correo electrónico" autocomplete="email" required>
+            </label>
+
+            <label class="auth-field">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="update-password{{u[0]}}" name="clave" placeholder="Contraseña (opcional)" autocomplete="new-password" minlength="6">
+              <button type="button" class="auth-toggle-pass" aria-label="Mostrar contraseña" aria-pressed="false">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </label>
+            <select class="form-select" name="perfil" aria-label="Perfil" required>
+              <option value="A" {% if u[4] == 'A' %}selected{% endif %}>Administrador</option>
+              <option value="U" {% if u[4] != 'A' %}selected{% endif %}>Usuario</option>
+            </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+          </div>
+          </form>
+        </div>
+      </div>
     </div>
+
+    <!-- Modal delete -->
+    <div class="modal fade" id="deleteModal{{u[0]}}" tabindex="-1" aria-labelledby="deleteModalLabel{{u[0]}}" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="deleteModalLabel{{u[0]}}">Eliminar usuario</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <form action="{{url_for('dUsuario', id=u[0])}}" method="post">
+            <div class="modal-body">
+              <p>¿Seguro que deseas eliminar el usuario?</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-danger">Eliminar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
 
     <section class="hero container" id="inicio" aria-labelledby="hero-title">
       <div class="hero-copy reveal">

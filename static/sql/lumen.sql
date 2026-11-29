@@ -2,10 +2,10 @@
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
--- Servidor: localhost
--- Tiempo de generación: 23-11-2026 a las 16:25:40
--- Versión del servidor: 8.0.43
--- Versión de PHP: 7.4.9
+-- Servidor: 127.0.0.1
+-- Tiempo de generación: 29-11-2026 a las 03:37:52
+-- Versión del servidor: 10.4.32-MariaDB
+-- Versión de PHP: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -28,10 +28,10 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `categoria` (
-  `id_categoria` int NOT NULL,
-  `nombre` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish_ci NOT NULL,
-  `descripcion` varchar(200) CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish_ci NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci;
+  `id_categoria` int(11) NOT NULL,
+  `nombre` varchar(20) NOT NULL,
+  `descripcion` varchar(200) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_spanish_ci;
 
 -- --------------------------------------------------------
 
@@ -40,14 +40,14 @@ CREATE TABLE `categoria` (
 --
 
 CREATE TABLE `compra` (
-  `id_compra` int NOT NULL,
-  `id_usuario` int NOT NULL,
-  `id_libro` int NOT NULL,
+  `id_compra` int(11) NOT NULL,
+  `id_usuario` int(11) NOT NULL,
+  `id_libro` int(11) NOT NULL,
   `fecha` date NOT NULL,
-  `cantidad` int NOT NULL,
+  `cantidad` int(11) NOT NULL,
   `total` float NOT NULL,
-  `metodo_pago` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish_ci NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci;
+  `metodo_pago` varchar(20) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_spanish_ci;
 
 -- --------------------------------------------------------
 
@@ -56,25 +56,25 @@ CREATE TABLE `compra` (
 --
 
 CREATE TABLE `libro` (
-  `id_libro` int NOT NULL,
-  `id_usuario` int NOT NULL,
-  `id_categoria` int NOT NULL,
-  `autor` varchar(150) CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish_ci NOT NULL,
-  `titulo` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish_ci NOT NULL,
-  `isbn` varchar(15) CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish_ci NOT NULL,
+  `id_libro` int(11) NOT NULL,
+  `id_usuario` int(11) NOT NULL,
+  `id_categoria` int(11) NOT NULL,
+  `autor` varchar(150) NOT NULL,
+  `titulo` varchar(100) NOT NULL,
+  `isbn` varchar(15) NOT NULL,
   `precio` float NOT NULL,
-  `formato` varchar(15) CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish_ci NOT NULL,
-  `existencia` int NOT NULL,
-  `url_archivo` varchar(250) CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish_ci NOT NULL,
-  `imagen` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish_ci NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci;
+  `formato` varchar(15) NOT NULL,
+  `existencia` int(11) NOT NULL,
+  `url_archivo` varchar(250) NOT NULL,
+  `imagen` varchar(20) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_spanish_ci;
 
 --
 -- Volcado de datos para la tabla `libro`
 --
 
 INSERT INTO `libro` (`id_libro`, `id_usuario`, `id_categoria`, `autor`, `titulo`, `isbn`, `precio`, `formato`, `existencia`, `url_archivo`, `imagen`) VALUES
-(2, 3, 1, 'Gabriel GarcÃ­a MÃ¡rquez', 'El amor en los tiempos del cÃ³lera', '9789579705165', 429.99, 'EPUB', 91, 'https://lumen.example.com/archivos/amor_tiempos.epub', 'amor_tiempos.jpg'),
+(2, 3, 1, 'Gabriel GarcÃ­a MÃ¡rquez', 'El amor en los tiempos del colera', '9789579705165', 430, 'EPUB', 91, 'https://lumen.example.com/archivos/amor_tiempos.epub', 'amor_tiempos.jpg'),
 (3, 1, 1, 'Miguel de Cervantes', 'Don Quijote de la Mancha', '9781006045028', 359.99, 'PDF', 9, 'https://lumen.example.com/archivos/don_quijote.pdf', 'don_quijote.jpg'),
 (4, 1, 1, 'Juan Rulfo', 'Pedro PÃ¡ramo', '9786026322975', 199.99, 'EPUB', 82, 'https://lumen.example.com/archivos/pedro_paramo.epub', 'pedro_paramo.jpg'),
 (5, 3, 2, 'Octavio Paz', 'El laberinto de la soledad', '9784504559776', 419.99, 'EPUB', 94, 'https://lumen.example.com/archivos/laberinto.epub', 'laberinto.jpg'),
@@ -87,7 +87,6 @@ INSERT INTO `libro` (`id_libro`, `id_usuario`, `id_categoria`, `autor`, `titulo`
 (12, 2, 1, 'Roberto BolaÃ±o', 'Los detectives salvajes', '9786199271513', 469.99, 'MOBI', 84, 'https://lumen.example.com/archivos/detectives.mobi', 'detectives.jpg'),
 (13, 3, 1, 'Mario Benedetti', 'La tregua', '9782447039072', 409.99, 'EPUB', 10, 'https://lumen.example.com/archivos/tregua.epub', 'tregua.jpg'),
 (14, 1, 3, 'Pablo Neruda', 'Veinte poemas de amor y una canciÃ³n desesperada', '9789303797565', 539.99, 'MOBI', 114, 'https://lumen.example.com/archivos/veinte_poemas.mobi', 'veinte_poemas.jpg'),
-(15, 3, 3, 'Sor Juana InÃ©s de la Cruz', 'Primero sueÃ±o', '9788956192550', 259.99, 'PDF', 63, 'https://lumen.example.com/archivos/primero_sueno.pdf', 'primero_sueno.jpg'),
 (16, 1, 2, 'Elena Poniatowska', 'La noche de Tlatelolco', '9787195951133', 159.99, 'MOBI', 50, 'https://lumen.example.com/archivos/noche_tlatelolco.mobi', 'noche_tlatelolco.jpg'),
 (17, 3, 1, 'Carlos Ruiz ZafÃ³n', 'La sombra del viento', '9780766678613', 409.99, 'MOBI', 92, 'https://lumen.example.com/archivos/sombra_viento.mobi', 'sombra_viento.jpg'),
 (18, 1, 4, 'Federico GarcÃ­a Lorca', 'Bodas de sangre', '9784963481243', 329.99, 'EPUB', 36, 'https://lumen.example.com/archivos/bodas_sangre.epub', 'bodas_sangre.jpg'),
@@ -115,7 +114,6 @@ INSERT INTO `libro` (`id_libro`, `id_usuario`, `id_categoria`, `autor`, `titulo`
 (40, 3, 1, 'LeÃ³n TolstÃ³i', 'Ana KarÃ©nina', '9781773037226', 149.99, 'EPUB', 65, 'https://lumen.example.com/archivos/ana_karenina.epub', 'ana_karenina.jpg'),
 (41, 2, 1, 'Victor Hugo', 'Los miserables', '9782274165845', 329.99, 'MOBI', 82, 'https://lumen.example.com/archivos/miserables.mobi', 'miserables.jpg'),
 (42, 3, 1, 'Alexandre Dumas', 'El conde de Montecristo', '9786978012511', 419.99, 'EPUB', 56, 'https://lumen.example.com/archivos/conde.epub', 'conde.jpg'),
-(43, 2, 1, 'Franz Kafka', 'La metamorfosis', '9781299272699', 289.99, 'MOBI', 71, 'https://lumen.example.com/archivos/metamorfosis.mobi', 'metamorfosis.jpg'),
 (44, 1, 1, 'Albert Camus', 'El extranjero', '9786316916723', 189.99, 'EPUB', 48, 'https://lumen.example.com/archivos/extranjero.epub', 'extranjero.jpg'),
 (45, 1, 1, 'Ernest Hemingway', 'El viejo y el mar', '9787600384273', 359.99, 'EPUB', 5, 'https://lumen.example.com/archivos/viejo_mar.epub', 'viejo_mar.jpg'),
 (46, 1, 1, 'F. Scott Fitzgerald', 'El gran Gatsby', '9789230264802', 189.99, 'PDF', 120, 'https://lumen.example.com/archivos/gran_gatsby.pdf', 'gran_gatsby.jpg'),
@@ -126,7 +124,6 @@ INSERT INTO `libro` (`id_libro`, `id_usuario`, `id_categoria`, `autor`, `titulo`
 (51, 1, 1, 'Umberto Eco', 'El nombre de la rosa', '9787230196727', 299.99, 'FÃ­sico', 98, '', 'nombre_rosa.jpg'),
 (52, 2, 4, 'Agatha Christie', 'Asesinato en el Orient Express', '9788596296601', 119.99, 'PDF', 98, 'https://lumen.example.com/archivos/asesinato_orient.pdf', 'asesinato_orient.jpg'),
 (53, 3, 4, 'Arthur Conan Doyle', 'Estudio en escarlata', '9784816951350', 199.99, 'PDF', 29, 'https://lumen.example.com/archivos/estudio.pdf', 'estudio.jpg'),
-(54, 2, 2, 'Yuval Noah Harari', 'Sapiens: de animales a dioses', '9782682276317', 279.99, 'EPUB', 40, 'https://lumen.example.com/archivos/sapiens_animales.epub', 'sapiens_animales.jpg'),
 (55, 3, 2, 'Stephen Hawking', 'Breve historia del tiempo', '9781051286971', 289.99, 'PDF', 115, 'https://lumen.example.com/archivos/breve_historia.pdf', 'breve_historia.jpg'),
 (56, 1, 2, 'Dale Carnegie', 'CÃ³mo ganar amigos e influir sobre las personas', '9781001401416', 389.99, 'PDF', 74, 'https://lumen.example.com/archivos/como_ganar.pdf', 'como_ganar.jpg'),
 (57, 2, 1, 'Paulo Coelho', 'El alquimista', '9782295094087', 169.99, 'EPUB', 67, 'https://lumen.example.com/archivos/alquimista.epub', 'alquimista.jpg'),
@@ -139,10 +136,10 @@ INSERT INTO `libro` (`id_libro`, `id_usuario`, `id_categoria`, `autor`, `titulo`
 --
 
 CREATE TABLE `pertenece` (
-  `id_pertenece` int NOT NULL,
-  `id_categoria` int NOT NULL,
-  `id_libro` int NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci;
+  `id_pertenece` int(11) NOT NULL,
+  `id_categoria` int(11) NOT NULL,
+  `id_libro` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_spanish_ci;
 
 -- --------------------------------------------------------
 
@@ -151,10 +148,10 @@ CREATE TABLE `pertenece` (
 --
 
 CREATE TABLE `publica` (
-  `id_usuario` int NOT NULL,
-  `id_libro` int NOT NULL,
+  `id_usuario` int(11) NOT NULL,
+  `id_libro` int(11) NOT NULL,
   `fecha_publicacion` date NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_spanish_ci;
 
 -- --------------------------------------------------------
 
@@ -163,12 +160,12 @@ CREATE TABLE `publica` (
 --
 
 CREATE TABLE `reseña` (
-  `id_usuario` int NOT NULL,
-  `id_libro` int NOT NULL,
+  `id_usuario` int(11) NOT NULL,
+  `id_libro` int(11) NOT NULL,
   `calificacion` float NOT NULL,
-  `comentario` varchar(250) CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish_ci NOT NULL,
+  `comentario` varchar(250) NOT NULL,
   `fecha` date NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_spanish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_spanish_ci;
 
 -- --------------------------------------------------------
 
@@ -177,11 +174,11 @@ CREATE TABLE `reseña` (
 --
 
 CREATE TABLE `usuario` (
-  `id` int NOT NULL,
-  `nombre` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci NOT NULL,
-  `correo` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci NOT NULL,
-  `clave` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci NOT NULL,
-  `perfil` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci NOT NULL
+  `id` int(11) NOT NULL,
+  `nombre` varchar(150) NOT NULL,
+  `correo` varchar(150) NOT NULL,
+  `clave` varchar(200) NOT NULL,
+  `perfil` char(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
 --
@@ -190,7 +187,9 @@ CREATE TABLE `usuario` (
 
 INSERT INTO `usuario` (`id`, `nombre`, `correo`, `clave`, `perfil`) VALUES
 (1, 'val', 'vale@gmail.com', 'scrypt:32768:8:1$c9KCP6mNFEcja76Y$adab4a789aadf62f28296e15379af40e260d5e2477e3b3b69970fc3fef36a4e09242bb5b876819600fa173b0d0817c5edcfa2736f4d8c7a81fc0d301cdff1a51', 'A'),
-(2, 'leo', 'leo@gmail.com', 'scrypt:32768:8:1$5fovWZ4VWndGhjUq$9bba4ac3a67e35ebc7da38bbe94d11ddc4f003f17fb7fc3f45a0a54097ff83a0524b58ba9c6c09977ca1dcf3ce28a55053f0a1f945bf2bbac3c678160d2d3dfd', 'U');
+(3, 'petto', 'petto@gmail.com', 'scrypt:32768:8:1$SG815P5j1Nldaw5T$ff9d53fe2ec410f96050aa1b780c4fc30e0d48537b38a229da1d006ad905207dfd8637a387f02389acb7ffdb4f52bbceff8f211ced70515c90e0781ec2f5bf49', 'A'),
+(4, 'dieguito', 'colomito@gmail.com', 'scrypt:32768:8:1$ytB0cUjuuFnCtMrU$9557fb480ccebbc8a0b83a66ae8e8e35fc9d2ec9210baaae4a0d4a7e2aa6a53fb2109ddb089e218b554af1c13317a0e6c056ded87ad790093590493aeb8464f9', 'U'),
+(5, 'araceli', 'ara@gmail.com', 'scrypt:32768:8:1$qiJSqfjerjjAr8ul$719026ca72e351b2e8800762140ea65f648dbad7e1ad2c3c6203ec861c2bcdba56a6c52ac4c2268f5da947686f79abf8b90ebdbba5731151d6c3382191d539de', 'U');
 
 --
 -- Índices para tablas volcadas
@@ -255,31 +254,31 @@ ALTER TABLE `usuario`
 -- AUTO_INCREMENT de la tabla `categoria`
 --
 ALTER TABLE `categoria`
-  MODIFY `id_categoria` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id_categoria` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de la tabla `compra`
 --
 ALTER TABLE `compra`
-  MODIFY `id_compra` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id_compra` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de la tabla `libro`
 --
 ALTER TABLE `libro`
-  MODIFY `id_libro` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
+  MODIFY `id_libro` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
 
 --
 -- AUTO_INCREMENT de la tabla `pertenece`
 --
 ALTER TABLE `pertenece`
-  MODIFY `id_pertenece` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id_pertenece` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de la tabla `usuario`
 --
 ALTER TABLE `usuario`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
