@@ -5,10 +5,15 @@ from config import config
 from werkzeug.security import generate_password_hash
 from models.entities.User import User
 from models.ModelUser import ModelUser
+from flask_mail import Mail, Message
+from flask_weasyprint import HTML, render_pdf
+from markupsafe import escape
+import os
 
 lumenApp    =Flask(__name__)
 lumenApp.config.from_object(config['development'])
 db          = MySQL(lumenApp)
+mail = Mail(lumenApp)
 adminUsuarios = LoginManager (lumenApp)
 
 @adminUsuarios.user_loader
@@ -30,6 +35,12 @@ def signup():
         regUsuario.execute("INSERT INTO usuario (nombre, correo, clave, perfil) VALUES (%s, %s, %s, %s)", (nombre, correo, claveCifrada, 'U'))
         db.connection.commit()
         regUsuario.close()
+        try:
+            msg = Message('¡Bienvenido a Lumen!', recipients=[correo])
+            msg.html = f"<h2>✦ Lumen</h2><h3>¡Hola, {escape(nombre)}!</h3><p>Tu cuenta ya está lista.</p>"
+            mail.send(msg)
+        except Exception as ex:
+            print('No se pudo enviar el correo:', ex)
         return redirect(url_for('home'))
 
     return redirect(url_for('home'))
@@ -102,7 +113,7 @@ def uUsuario(id):
         return redirect(url_for('sUsuario'))
     else:
         flash('No tiene permisos para acceder a esta página')
-        return redirect(url_for('home.html'))
+        return redirect(url_for('home'))
 
 @lumenApp.route ('/iUsuario', methods = ['GET', 'POST'])
 @login_required
@@ -184,6 +195,20 @@ def dLibro(id):
     delLibro.close()
     flash('Libro eliminado')
     return redirect(url_for('sLibro'))
+
+@lumenApp.route('/reporte/<tabla>')
+@login_required
+def reporte(tabla):
+    if current_user.perfil != 'A' or tabla not in ('usuario', 'libro', 'categoria', 'compra'):
+        return redirect(url_for('home'))
+    consulta = "SELECT id, nombre, correo, perfil FROM usuario" if tabla == 'usuario' else "SELECT * FROM " + tabla
+    cur = db.connection.cursor()
+    cur.execute(consulta)
+    columnas = [c[0] for c in cur.description]
+    filas = cur.fetchall()
+    cur.close()
+    html = render_template('reporte_pdf.html', tabla=tabla, columnas=columnas, filas=filas)
+    return render_pdf(HTML(string=html))
 
 if __name__ == '__main__':
     lumenApp.run(debug=True, port=1703)

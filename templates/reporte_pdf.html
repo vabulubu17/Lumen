@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reporte de {{ etiqueta }}</title>
+  <!-- Este template es independiente (no extiende layout.html) y todo el CSS va aquí para WeasyPrint -->
+  <style>
+    @page {
+      size: letter landscape;
+      margin: 18mm 14mm 18mm 14mm;
+      @bottom-left  { content: "Lumen · Reporte de {{ etiqueta }}"; font-size: 9px; color: #708D81; }
+      @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 9px; color: #708D81; }
+    }
+    body { font-family: Helvetica, Arial, sans-serif; color: #001427; font-size: 11px; }
+    .encabezado { border-bottom: 3px solid #BF0603; padding-bottom: 8px; margin-bottom: 14px; }
+    .marca { font-family: Georgia, serif; font-size: 26px; font-weight: bold; }
+    .marca span { color: #BF0603; }
+    h1 { font-family: Georgia, serif; font-size: 20px; margin: 6px 0 2px 0; }
+    .meta { color: #555; font-size: 10px; }
+    table { width: 100%; border-collapse: collapse; table-layout: auto; }
+    thead { display: table-header-group; }
+    th { background: #001427; color: #FDF8ED; text-align: left; padding: 6px 8px; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+    td { padding: 5px 8px; border-bottom: 1px solid #d9d2bd; word-break: break-word; }
+    tr { page-break-inside: avoid; }
+    tbody tr:nth-child(even) td { background: #FFF8E8; }
+    .vacio { text-align: center; padding: 24px; color: #708D81; }
+  </style>
+</head>
+<body>
+  <div class="encabezado">
+    <div class="marca"><span>✦</span> Lumen</div>
+    <h1>Reporte de {{ etiqueta }}</h1>
+    <div class="meta">Generado el {{ fecha }} · {{ filas|length }} registro(s)</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        {% for c in columnas %}
+        <th>{{ c|replace('_', ' ') }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for fila in filas %}
+      <tr>
+        {% for dato in fila %}
+        <td>{{ dato }}</td>
+        {% endfor %}
+      </tr>
+      {% else %}
+      <tr><td class="vacio" colspan="{{ columnas|length }}">No hay registros en esta tabla.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
